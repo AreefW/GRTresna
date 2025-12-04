@@ -271,7 +271,7 @@ void PsiAndAijFunctions::compute_bowenyork_psi_minus6_AijBH(
     Real denom_of_psi_tot_over_r3 = 2. * a_psi_reg * rbh1 * rbh2 + m1 * rbh2 + m2 * rbh1;
     // pout() << "a_psi_reg = " << a_psi_reg << endl;
     // pout() << "denom_of_psi_factor = " << denom_of_psi_factor << endl;
-    Real psi_tot_over_r3 = 64. * rbh1 * rbh1 * rbh1 * rbh2 * rbh2 * rbh2 / pow(denom_of_psi_tot_over_r3 , 6.0);
+    Real psi_tot_over_r3 = 64. * rbh1 * rbh1 * rbh1 * rbh2 * rbh2 * rbh2 * pow(denom_of_psi_tot_over_r3 , -6.0);
     // pout() << "psi_tot_over_r3 = " << psi_tot_over_r3 << endl;
     FOR2(i, j)
     {

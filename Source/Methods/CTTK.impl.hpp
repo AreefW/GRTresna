@@ -96,8 +96,8 @@ void CTTK<matter_t>::solve_analytic(LevelData<FArrayBox> *a_multigrid_vars,
             Real psi_minus12_A2_0 = 0.0;
             FOR2(i, j)
             {
-                psi_minus12_A2_0 += (pow(psi_reg, -6.0) * Aij_reg[i][j] + psi_minus6_AijBH[i][j]) *
-                        (pow(psi_reg, -6.0) * Aij_reg[i][j] + psi_minus6_AijBH[i][j]);
+                psi_minus12_A2_0 += (pow(psi_0, -6.0) * Aij_reg[i][j] + psi_minus6_AijBH[i][j]) *
+                        (pow(psi_0, -6.0) * Aij_reg[i][j] + psi_minus6_AijBH[i][j]);
             }
             
 
