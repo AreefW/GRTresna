@@ -81,6 +81,10 @@ void CTTK<matter_t>::solve_analytic(LevelData<FArrayBox> *a_multigrid_vars,
                                                    iv, a_dx, loc);
             Tensor<2, Real> Aij_bh;
             psi_and_Aij_functions->compute_bowenyork_Aij(Aij_bh, loc);
+
+            Tensor<2, Real> psi_minus6_AijBH;
+            psi_and_Aij_functions->compute_bowenyork_psi_minus6_AijBH(psi_minus6_AijBH, loc, psi_reg);
+
             // This is \bar  A_ij \bar A^ij
             Real A2_0 = 0.0;
             FOR2(i, j)
@@ -89,6 +93,14 @@ void CTTK<matter_t>::solve_analytic(LevelData<FArrayBox> *a_multigrid_vars,
                         (Aij_reg[i][j] + Aij_bh[i][j]);
             }
 
+            Real psi_minus12_A2_0 = 0.0;
+            FOR2(i, j)
+            {
+                psi_minus12_A2_0 += (pow(psi_reg, -6.0) * Aij_reg[i][j] + psi_minus6_AijBH[i][j]) *
+                        (pow(psi_reg, -6.0) * Aij_reg[i][j] + psi_minus6_AijBH[i][j]);
+            }
+            
+
             // Compute emtensor components
             const auto emtensor =
                 matter->compute_emtensor(iv, a_dx, multigrid_vars_box);
@@ -96,8 +108,11 @@ void CTTK<matter_t>::solve_analytic(LevelData<FArrayBox> *a_multigrid_vars,
             // Now work out K using ansatz which sets it to (roughly)
             // the FRW value based on the local densities
             Real K_0_squared = 24.0 * M_PI * G_Newton * emtensor.rho +
-                               1.5 * A2_0 * pow(psi_0, -12.0) +
-                               12.0 * laplacian_psi_reg * pow(psi_0, -5.0);
+                               1.5 * psi_minus12_A2_0;
+
+            // Real K_0_squared = 24.0 * M_PI * G_Newton * emtensor.rho +
+            //                    1.5 * A2_0 * pow(psi_0, -12.0) +
+            //                    12.0 * laplacian_psi_reg * pow(psi_0, -5.0);
 
             // Set value for K
             // be careful if at a point K = 0, may have discontinuity

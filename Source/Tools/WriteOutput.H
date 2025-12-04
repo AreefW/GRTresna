@@ -339,8 +339,9 @@ void set_output_data(LevelData<FArrayBox> &a_grchombo_vars,
 
             // Copy phi and Aij across - note this is now \tilde Aij not
             // \bar Aij
-            grchombo_vars_box(iv, c_phi) = multigrid_vars_box(iv, c_phi_0);
-            grchombo_vars_box(iv, c_Pi) = multigrid_vars_box(iv, c_Pi_0);
+            // --------------------- Comment out for BBH
+            // grchombo_vars_box(iv, c_phi) = multigrid_vars_box(iv, c_phi_0);
+            // grchombo_vars_box(iv, c_Pi) = multigrid_vars_box(iv, c_Pi_0);
 
             grchombo_vars_box(iv, c_K) = multigrid_vars_box(iv, c_K_0);
             grchombo_vars_box(iv, c_A11) =

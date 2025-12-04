@@ -50,6 +50,9 @@ class PsiAndAijFunctions
                          const FArrayBox &multigrid_vars_box, const IntVect &iv,
                          const RealVect &a_dx, const RealVect &loc) const;
 
+    void compute_bowenyork_psi_minus6_AijBH(Tensor<2, Real> &psi_minus6_AijBH, // const IntVect &iv,
+                        const RealVect &loc, Real a_psi_reg);
+
     params_t m_psi_and_Aij_params;
 };
 

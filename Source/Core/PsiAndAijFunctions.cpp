@@ -213,3 +213,69 @@ void PsiAndAijFunctions::compute_ctt_Aij(Tensor<2, Real> &Aij,
         }
     }
 }
+
+void PsiAndAijFunctions::compute_bowenyork_psi_minus6_AijBH(
+    Tensor<2, Real> &psi_minus6_AijBH, // const IntVect &iv,
+    const RealVect &loc, Real a_psi_reg)
+{
+    // set the BH values - location
+    RealVect loc_bh1;
+    Real rbh1;
+    get_bh_coords(rbh1, loc_bh1, loc, m_psi_and_Aij_params.bh1_offset);
+
+    RealVect loc_bh2;
+    Real rbh2;
+    get_bh_coords(rbh2, loc_bh2, loc, m_psi_and_Aij_params.bh2_offset);
+
+    RealVect n1 = {loc_bh1[0] / rbh1, loc_bh1[1] / rbh1, loc_bh1[2] / rbh1};
+    RealVect n2 = {loc_bh2[0] / rbh2, loc_bh2[1] / rbh2, loc_bh2[2] / rbh2};
+
+    // the Bowen York params
+    Real m1 = m_psi_and_Aij_params.bh1_bare_mass;
+    Real m2 = m_psi_and_Aij_params.bh2_bare_mass;
+    RealVect J1 = m_psi_and_Aij_params.bh1_spin;
+    RealVect J2 = m_psi_and_Aij_params.bh2_spin;
+    RealVect P1 = m_psi_and_Aij_params.bh1_momentum;
+    RealVect P2 = m_psi_and_Aij_params.bh2_momentum;
+
+    using namespace TensorAlgebra;
+    Tensor<3, Real> epsilon = TensorAlgebra::epsilon();
+
+    Tensor<2, Real> Eij;
+
+    FOR2(i, j)
+    {
+        Eij[i][j] = 1.5 * rbh1 * rbh2 * rbh2 * rbh2 * (n1[i] * P1[j] + n1[j] * P1[i]) +
+                    1.5 * rbh2 * rbh1 * rbh1 * rbh1 * (n2[i] * P2[j] + n2[j] * P2[i]);
+
+        FOR1(k)
+        {
+            Eij[i][j] += 1.5 * rbh1 * rbh2 * rbh2 * rbh2 * (n1[i] * n1[j] - delta(i, j)) *
+                             P1[k] * n1[k] +
+                         1.5 * rbh2 * rbh1 * rbh1 * rbh1 * (n2[i] * n2[j] - delta(i, j)) *
+                             P2[k] * n2[k];
+
+            FOR1(l)
+            {
+                Eij[i][j] +=
+                    -3.0 * rbh2 * rbh2 * rbh2 *
+                        (epsilon[i][l][k] * n1[j] + epsilon[j][l][k] * n1[i]) *
+                        n1[l] * J1[k] -
+                    3.0 * rbh1 * rbh1 * rbh1 *
+                        (epsilon[i][l][k] * n2[j] + epsilon[j][l][k] * n2[i]) *
+                        n2[l] * J2[k];
+            }
+        }
+    }
+
+    Real denom_of_psi_tot_over_r3 = 2. * a_psi_reg * rbh1 * rbh2 + m1 * rbh2 + m2 * rbh1;
+    // pout() << "a_psi_reg = " << a_psi_reg << endl;
+    // pout() << "denom_of_psi_factor = " << denom_of_psi_factor << endl;
+    Real psi_tot_over_r3 = 64. * rbh1 * rbh1 * rbh1 * rbh2 * rbh2 * rbh2 / pow(denom_of_psi_tot_over_r3 , 6.0);
+    // pout() << "psi_tot_over_r3 = " << psi_tot_over_r3 << endl;
+    FOR2(i, j)
+    {
+        psi_minus6_AijBH[i][j] = psi_tot_over_r3 * Eij[i][j];
+    } 
+ 
+}
